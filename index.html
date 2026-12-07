@@ -398,7 +398,7 @@
 
         // State Management
         let events = JSON.parse(localStorage.getItem('gaming_calendar_events')) || defaultEvents;
-        let currentDate = new Date(2026, 9, 1); // Startet z.B. bei Oktober 2026
+        let currentDate = new Date(); // Startet automatisch immer im aktuellen Monat
         let activeFilter = 'all';
 
         // Month Names German
@@ -511,18 +511,26 @@
             }
         }
 
-        // Render Upcoming Events Sidebar
+        // Render Upcoming Events Sidebar (nur zukünftige / heutige Events)
         function renderUpcomingEvents() {
             const list = document.getElementById('upcomingEventsList');
             list.innerHTML = '';
 
-            // Filter upcoming or all sorted events
+            // Aktuelles Datum auf Tagesbeginn (00:00:00) setzen, damit heutige Events noch angezeigt werden
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            // Nur zukünftige/heutige Events filtern und sortieren
             const sortedEvents = [...events]
-                .filter(e => activeFilter === 'all' || e.category === activeFilter)
+                .filter(e => {
+                    const categoryMatch = activeFilter === 'all' || e.category === activeFilter;
+                    const eventDate = new Date(e.date + 'T00:00:00');
+                    return categoryMatch && eventDate >= todayStart;
+                })
                 .sort((a, b) => new Date(a.date + 'T' + a.time) - new Date(b.date + 'T' + b.time));
 
             if (sortedEvents.length === 0) {
-                list.innerHTML = `<p class="text-xs text-slate-500 italic py-4 text-center">Keine Events gefunden.</p>`;
+                list.innerHTML = `<p class="text-xs text-slate-500 italic py-4 text-center">Keine anstehenden Events gefunden.</p>`;
                 return;
             }
 
